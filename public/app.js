@@ -493,20 +493,25 @@ function renderMark(prefill) {
 
   const list = drafts.length
     ? `<div class="card full"><table class="assign">
-        <thead><tr><th>Draft</th><th>Module</th><th>Status</th></tr></thead>
-        <tbody>${drafts.map((a) => `<tr data-id="${esc(a.id)}">
-          <td>${esc(a.title)}</td>
+        <thead><tr><th>Draft</th><th>Module</th><th>Status</th><th></th></tr></thead>
+        <tbody>${drafts.map((a) => `<tr>
+          <td><span class="draft-open" data-id="${esc(a.id)}" style="cursor:pointer;color:var(--accent)">${esc(a.title)}</span></td>
           <td class="muted">${esc(a.module || '')}</td>
           <td>${a.predictedMark != null
             ? `<span class="pill good">predicted ${a.predictedMark}%</span> ${classPill(a.predictedClass)}`
             : '<span class="pill warn">awaiting mark</span>'}</td>
-        </tr>`).join('')}</tbody></table></div>`
+          <td>${a.predictedMark != null
+            ? `<button class="mini-btn" data-open="${esc(a.id)}">view</button>`
+            : `<button class="mini-btn primary-btn" data-mark="${esc(a.id)}">✦ Mark now</button>`}</td>
+        </tr>`).join('')}</tbody></table></div>
+        <div id="mark-status" class="muted" style="margin:.5rem 0"></div>`
     : '';
 
   view.innerHTML = `
     <div class="card full">
       <h2>Mark my draft — like your professor</h2>
       <p class="muted">${esc(mp.summary || 'Once you have marked work in the system, Claude builds a marking profile of how your professors grade — their priorities, voice and red lines — and applies it to your drafts.')}</p>
+      <p class="muted" style="font-size:.82rem">Save a draft below, then hit <strong>✦ Mark now</strong> — the app runs your local Claude Code to mark it (needs the <code>claude</code> CLI installed &amp; logged in; takes up to a minute). No CLI? Open a terminal here and say <em>"mark my draft"</em> instead.</p>
       ${mp.priorities && mp.priorities.length ? `<div class="section-title">What the marker rewards</div>
         <ul class="list">${mp.priorities.map((p) => `<li class="kpoint">${esc(p)}</li>`).join('')}</ul>` : ''}
     </div>
@@ -518,8 +523,30 @@ function renderMark(prefill) {
   document.getElementById('mark-drop-slot').appendChild(
     dropZone('assignment', (record) => renderMark(record)));
 
-  view.querySelectorAll('tr[data-id]').forEach((tr) =>
-    tr.addEventListener('click', () => showDetail(tr.dataset.id)));
+  view.querySelectorAll('[data-open], .draft-open').forEach((el) =>
+    el.addEventListener('click', () => showDetail(el.dataset.open || el.dataset.id)));
+
+  view.querySelectorAll('[data-mark]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.mark;
+      const status = document.getElementById('mark-status');
+      btn.disabled = true;
+      btn.textContent = 'Marking…';
+      if (status) status.textContent = 'Claude is marking your draft like your professor — this can take up to a minute…';
+      try {
+        const r = await fetch(`/api/assignments/${encodeURIComponent(id)}/automark`, { method: 'POST' });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Marking failed');
+        STATE = await api('/api/overview');
+        refreshFoot();
+        showDetail(id); // jump straight to the marked report
+      } catch (err) {
+        if (status) status.innerHTML = `<span style="color:var(--bad)">Could not auto-mark: ${esc(err.message)}</span><br/>
+          You can still mark it in a terminal: open this folder and run <code>claude</code>, then say "mark my draft".`;
+        btn.disabled = false;
+        btn.textContent = '✦ Mark now';
+      }
+    }));
 
   const slot = document.getElementById('mark-form-slot');
   slot.appendChild(document.getElementById('tpl-mark-form').content.cloneNode(true));
@@ -547,7 +574,7 @@ function renderMark(prefill) {
     const msg = document.getElementById('mark-save-msg');
     try {
       await api('/api/assignments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      msg.textContent = 'Saved ✓ Now in your terminal say: "mark my draft".';
+      msg.textContent = 'Saved ✓ Hit "✦ Mark now" in the list above to mark it automatically.';
       STATE = await api('/api/overview');
       refreshFoot();
       renderMark();

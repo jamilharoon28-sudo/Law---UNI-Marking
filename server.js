@@ -13,6 +13,7 @@ const store = require('./lib/store');
 const { analyse, analyseExemplars, findGaps } = require('./lib/analysis');
 const ingest = require('./lib/ingest');
 const { buildMarkedDocx } = require('./lib/docx-write');
+const { autoMark } = require('./lib/automark');
 
 const PORT = process.env.PORT || 4321;
 const PUBLIC = path.join(__dirname, 'public');
@@ -209,6 +210,22 @@ async function handleApi(req, res, pathname, query) {
       const id = decodeURIComponent(pathname.split('/').pop());
       const ok = store.deleteExemplar(id);
       return sendJson(res, ok ? 200 : 404, { deleted: ok });
+    }
+
+    // POST /api/assignments/:id/automark — invoke local Claude Code to mark it.
+    if (req.method === 'POST' && /^\/api\/assignments\/.+\/automark$/.test(pathname)) {
+      const id = decodeURIComponent(pathname.replace(/^\/api\/assignments\//, '').replace(/\/automark$/, ''));
+      const a = store.getAssignment(id);
+      if (!a) return sendJson(res, 404, { error: 'Not found' });
+      try {
+        const markResult = await autoMark(a);
+        a.markResult = markResult;
+        a.awaitingMark = false;
+        store.saveAssignment(a);
+        return sendJson(res, 200, { ok: true, markResult });
+      } catch (err) {
+        return sendJson(res, 502, { error: err.message });
+      }
     }
 
     // POST /api/ingest — drop a .docx/.txt/.md; extract text into a draft.

@@ -82,6 +82,20 @@ and write them into `data/knowledge.json`. Refresh the **Coaching** tab to see:
 - a **personalised style guide** — writing rules tuned to *you*,
 - a **learning log** so you can see it getting smarter over time.
 
+## Marking your drafts (like your professor)
+
+Go to the **Mark my draft** tab, paste or drop a draft, and save it. Then either:
+
+- **Hit ✦ Mark now** — the app runs your local Claude Code CLI (`claude`, logged
+  in) to mark it automatically in under a minute; or
+- **Open a terminal** in this folder, run `claude`, and say *"mark my draft"*.
+
+Either way you get a grade and band, per-criterion scores, detailed feedback in
+your professor's voice, and in-line comments pinpointed to your sentences — then
+**download a marked-up `.docx`** with real Word comments anchored to each spot,
+exactly like the Grademark reports your marks come back in. Marking is a coaching
+prediction calibrated to how you're actually marked — not an official grade.
+
 Before you submit a new essay, run a session and say:
 
 > **"Here's my draft — critique it using what you know about my marking."**
