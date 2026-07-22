@@ -1,0 +1,24 @@
+{
+  "id": "lawbridge-attendance-note",
+  "name": "LawBridge — Attendance Notes & Legal Analysis (Skill 2)",
+  "scale": "points-25",
+  "format": "lawbridge",
+  "note": "Five equally-weighted dimensions, each scored /5, totalling /25. The overall 'Mark N' band is the rounded mean of the five dimension scores. Dimension names and the Mark-3 label are taken verbatim from the AN-01 feedback sheet; other band labels are inferred and should be corrected if the real ones differ.",
+  "total": 25,
+  "dimensions": [
+    { "name": "Fact Accuracy and Attribution", "outOf": 5, "description": "Distinguish document-confirmed facts from a client's account and the other side's account; never assert disputed propositions as established; control what must not be admitted/asserted externally." },
+    { "name": "Chronology and Evidence Discipline", "outOf": 5, "description": "Build a usable dated chronology; keep source and status distinct; identify and prioritise the evidence gaps that must be closed before the next step." },
+    { "name": "Initial Legal and Practical Analysis", "outOf": 5, "description": "Map the relevant clauses/law against the evidence without giving final advice; sequence the contractual and commercial routes available to the supervisor." },
+    { "name": "Uncertainty, Risk and Escalation", "outOf": 5, "description": "Identify the central conflicts and reserve conclusions; state the escalation point and the fallback/reserved position if key evidence is unavailable." },
+    { "name": "File and Supervisor Usefulness", "outOf": 5, "description": "A complete, logically ordered note that is a tightly sequenced decision-support tool for the supervisor's imminent task, with owned, time-bound actions." }
+  ],
+  "bands": [
+    { "mark": 5, "min": 21, "label": "Strong", "meaning": "Confident, well-sequenced decision-support work." },
+    { "mark": 4, "min": 16, "label": "Competent", "meaning": "Technically sound; sequencing/prioritisation not yet sharp." },
+    { "mark": 3, "min": 11, "label": "Making progress", "meaning": "Material assembled and classified safely, but not yet turned into a sequenced decision tool." },
+    { "mark": 2, "min": 6, "label": "Developing", "meaning": "Gaps in accuracy, discipline or usefulness." },
+    { "mark": 1, "min": 0, "label": "Beginning", "meaning": "Does not yet meet the technical standard." }
+  ],
+  "commentKinds": ["STRENGTH", "SUGGESTION"],
+  "feedbackStructure": ["five-dimension table", "overall diagnosis", "what you did well", "priorities to improve (Critical Revision / Important Improvement / Refinement)", "next action"]
+}

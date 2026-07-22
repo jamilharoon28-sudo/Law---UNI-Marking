@@ -82,6 +82,16 @@ learning the numbers can't capture.
 
 ## When the user says "mark my draft" / "mark my work"
 
+The system supports multiple marking schemes and picks the format automatically:
+- **Law essay** (`format:"grademark"`, /100) — classification + per-criterion +
+  general feedback in the marker's voice + `topFix`.
+- **LawBridge skills / attendance note** (`format:"lawbridge"`, /25) — five named
+  dimensions each /5 (`dimensions[]` with `why` + `howToStrengthen`),
+  `markLabel` ("Mark N · label"), `overallDiagnosis`, `whatYouDidWell[]`,
+  `prioritiesToImprove[]` (severity: Critical Revision / Important Improvement /
+  Refinement), `nextAction`, and STRENGTH/SUGGESTION `inlineComments`.
+The `.docx` download renders the format that matches the `markResult.format`.
+
 The system should mark like the user's own professors. Do this:
 
 1. Read `data/knowledge.json` — especially `markingProfile` (priorities, voice,

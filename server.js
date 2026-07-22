@@ -156,8 +156,9 @@ async function handleApi(req, res, pathname, query) {
         title: a.title || 'Marked draft',
         meta: { module: a.module, question: a.question },
         paragraphs,
-        comments: (a.markResult.inlineComments || []).map((c) => ({ ref: c.ref, quote: c.quote, note: c.note })),
+        comments: (a.markResult.inlineComments || []).map((c) => ({ ref: c.ref, quote: c.quote, note: c.note, kind: c.kind })),
         markResult: a.markResult,
+        format: a.markResult.format,
       });
       const fname = `${(a.id || 'draft').replace(/[^a-z0-9-]+/gi, '-')}-marked.docx`;
       res.writeHead(200, {

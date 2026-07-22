@@ -457,9 +457,54 @@ async function showExemplar(id) {
 }
 
 // ---------- Mark my draft ----------
+function inlineCommentsHtml(m) {
+  if (!(m.inlineComments || []).length) return '';
+  return `<div class="section-title">In-line comments (pinpointed to your text)</div>
+    ${m.inlineComments.map((c, i) => `<div class="kpoint">
+      <strong>${esc(c.kind || c.ref || 'Comment ' + (i + 1))}:</strong> ${esc(c.note)}
+      ${c.quote ? `<div class="k-evidence">on: “${esc(c.quote)}”</div>` : ''}
+    </div>`).join('')}`;
+}
+function downloadBtnHtml(a) {
+  return `<div style="margin-top:1rem">
+    <a class="dl-btn" href="/api/assignments/${encodeURIComponent(a.id)}/marked.docx">⭳ Download marked .docx (with Word comments)</a>
+  </div>`;
+}
+
+function lawbridgeReport(a, m) {
+  const sev = { 'Critical Revision': 'bad', 'Important Improvement': 'warn', 'Refinement': 'flat' };
+  return `<div class="mark-report">
+    <div class="mark-head">
+      <div class="mark-score">${m.mark == null ? '—' : m.mark}<span>/${m.outOf || 25}</span></div>
+      <div>
+        <div class="pill good">${esc(m.markLabel || (m.markBand ? 'Mark ' + m.markBand : ''))}</div>
+        <div class="muted" style="font-size:.78rem;margin-top:.3rem">marked by ${esc(m.markedBy || 'Claude')}${m.date ? ' · ' + esc(m.date) : ''}</div>
+      </div>
+    </div>
+    ${(m.dimensions || []).length ? `<div class="section-title">Assessment against the dimensions</div>
+      <table class="assign"><thead><tr><th>Dimension</th><th>Mark</th><th>Why</th><th>How to strengthen</th></tr></thead>
+      <tbody>${m.dimensions.map((d) => `<tr>
+        <td><strong>${esc(d.name)}</strong></td>
+        <td>${d.score}/${d.outOf || 5}</td>
+        <td class="muted" style="font-size:.82rem">${esc(d.why || '')}</td>
+        <td class="muted" style="font-size:.82rem">${esc(d.howToStrengthen || '')}</td>
+      </tr>`).join('')}</tbody></table>` : ''}
+    ${m.overallDiagnosis ? `<div class="section-title">Overall diagnosis</div><p>${esc(m.overallDiagnosis)}</p>` : ''}
+    ${(m.whatYouDidWell || []).length ? `<div class="section-title">What you did well</div>
+      <ul class="list">${m.whatYouDidWell.map((w) => `<li class="kpoint">${esc(w)}</li>`).join('')}</ul>` : ''}
+    ${(m.prioritiesToImprove || []).length ? `<div class="section-title">Priorities to improve</div>
+      ${m.prioritiesToImprove.map((p) => `<div class="kpoint">
+        <span class="pill ${sev[p.severity] || 'flat'}">${esc(p.severity || 'Improvement')}</span> ${esc(p.text || '')}</div>`).join('')}` : ''}
+    ${m.nextAction ? `<div class="section-title">Next action</div><p>${esc(m.nextAction)}</p>` : ''}
+    ${inlineCommentsHtml(m)}
+    ${downloadBtnHtml(a)}
+  </div>`;
+}
+
 function markReport(a) {
   const m = a.markResult;
   if (!m) return '';
+  if (m.format === 'lawbridge') return lawbridgeReport(a, m);
   const pct = typeof m.mark === 'number' ? m.mark : null;
   return `<div class="mark-report">
     <div class="mark-head">
@@ -565,6 +610,7 @@ function renderMark(prefill) {
       title: fd.get('title'),
       module: fd.get('module') || undefined,
       type: 'draft',
+      format: fd.get('format') || 'grademark',
       awaitingMark: true,
       needsReview: false,
       question: fd.get('question') || undefined,
