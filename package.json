@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "add": "node scripts/add-assignment.js"
+    "add": "node scripts/add-assignment.js",
+    "ingest": "node scripts/ingest.js"
   },
   "engines": {
     "node": ">=18"

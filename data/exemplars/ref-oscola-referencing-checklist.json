@@ -1,0 +1,12 @@
+{
+  "id": "ref-oscola-referencing-checklist",
+  "kind": "guidance",
+  "reference": true,
+  "title": "OSCOLA referencing checklist (Haroon's #1 mark-loser)",
+  "module": "General",
+  "type": "essay",
+  "source": "OSCOLA 4th edn (Oxford University Standard for the Citation of Legal Authorities); synthesised from OSCOLA guidance (Oxford Law Faculty, University of York, Scribbr). Directly addresses the BL1105 marker's comments 'not OSCOLA', 'Always italicise your case names', 'pinpoint'.",
+  "text": "OSCOLA RULES TO CHECK ON EVERY ESSAY (fixing these was, per the marker, worth top-of-cohort):\n\nCASES\n- Italicise case names both in the body AND in footnotes: Salomon v A Salomon & Co Ltd. Do NOT italicise them in the Table of Cases.\n- Give the citation in a footnote: Salomon v A Salomon & Co Ltd [1897] AC 22 (HL).\n- Use neutral citations where they exist: BTI 2014 LLC v Sequana SA [2022] UKSC 25.\n\nPINPOINTS\n- Pinpoint to the exact page or paragraph, not just the source: ... [2013] 72(3) CLJ 515, 515. For judgments, pinpoint the paragraph: [45].\n\nFOOTNOTES\n- Citations live in footnotes, never in the body text.\n- The footnote marker is superscript and goes AFTER the closing punctuation: ... a separate legal entity.^1\n- Close every footnote with a full stop.\n\nLEGISLATION\n- Cite by short title and section: Companies Act 2006, s 172(3); Insolvency Act 1986, s 214.\n\nSECONDARY SOURCES\n- Journal article: A Keay, 'Directors' Duties to Creditors' (2003) 66(5) MLR 665.\n- Book: E Ferran and others, Principles of Corporate Finance Law (3rd edn, OUP 2023).\n\nBIBLIOGRAPHY\n- Split into three tables: Table of Cases, Table of Legislation, Secondary Sources (alphabetical by author surname). Haroon already does this well - the failures were in-text/footnote italics and pinpoints.",
+  "whyItsGood": "This is the single highest-leverage fix for Haroon. His analysis is already first-class; disciplined OSCOLA is the difference between 78 and the top of the cohort. The marking engine penalises breaches here exactly as his professor did.",
+  "tags": ["oscola", "referencing", "weakness", "reference"]
+}

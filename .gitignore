@@ -2,3 +2,8 @@ node_modules/
 *.log
 .DS_Store
 .env
+
+# Dropped files awaiting ingest, and processed originals — keep the folder,
+# ignore its contents (the extracted text lives in assignments/exemplars).
+data/inbox/*
+!data/inbox/.gitkeep

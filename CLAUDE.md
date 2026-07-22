@@ -68,6 +68,44 @@ learning the numbers can't capture.
 5. **Tell the user what changed** — the single highest-leverage thing to work on
    next, grounded in evidence from their actual marks.
 
+## When the user drops a file to ingest
+
+- `.docx`, `.txt`, `.md` are extracted mechanically (drop zone in the app, the
+  `data/inbox/` watcher, or `npm run ingest`). They land as drafts with
+  `needsReview:true` — open them and fill in grade, feedback and rubric.
+- **PDFs and anything with feedback baked in** (Turnitin / Grademark reports,
+  scanned marksheets): the mechanical extractor cannot parse these. YOU read the
+  file directly with your tools and structure it appropriately — separate the
+  essay text, the tutor's general feedback, the in-line comments, and the grade
+  into the assignment schema. This is the intelligent ingestion the user is
+  paying for; do not push a PDF through the dumb extractor.
+
+## When the user says "mark my draft" / "mark my work"
+
+The system should mark like the user's own professors. Do this:
+
+1. Read `data/knowledge.json` — especially `markingProfile` (priorities, voice,
+   red lines, calibration) — and the rubric it names (`data/rubrics/…`).
+2. Read the draft (a record with `type:"draft"` / `awaitingMark:true`, or one the
+   user just pasted). Read the FULL text.
+3. Produce an honest, calibrated mark:
+   - a mark out of 100 and the classification band,
+   - per-criterion scores against the rubric, each with a one-line reason,
+   - **general feedback written in the professor's voice** (see
+     `markingProfile.voice`) — encouraging but firm, affirm what's earned then
+     name the fix without softening,
+   - specific in-line comments tied to the text,
+   - the single **highest-leverage fix** (`topFix`).
+   Calibrate against `markingProfile.calibration` (e.g. the BL1105 anchor at 78):
+   don't inflate. Apply the red lines (OSCOLA, description-without-evaluation,
+   presentation) exactly as the real marker did.
+4. Write it back as `markResult` on the record via `POST /api/assignments`
+   (include the draft's `id`, set `awaitingMark:false`), shaped as:
+   `{ markedBy, date, mark, outOf:100, classification, criteria:[{name,score,outOf,comment}], general, inlineComments:[{ref,note}], topFix }`.
+   Then tell the user the mark and the one thing to change.
+
+Marking is a prediction to coach with, not an official grade — say so.
+
 ## When the user gives you a NEW draft to improve (before submission)
 
 Read `data/knowledge.json` FIRST, then critique the draft *through the lens of

@@ -19,6 +19,7 @@
         <button data-tab="dashboard" class="active">Dashboard</button>
         <button data-tab="coaching">Coaching</button>
         <button data-tab="assignments">Assignments</button>
+        <button data-tab="mark">Mark my draft</button>
         <button data-tab="library">Model answers</button>
         <button data-tab="add">+ Add work</button>
       </nav>
@@ -65,6 +66,27 @@
         <div class="form-actions">
           <button type="submit" class="primary">Save assignment</button>
           <span id="save-msg" class="muted"></span>
+        </div>
+      </form>
+    </template>
+
+    <template id="tpl-mark-form">
+      <form class="card form" id="mark-form">
+        <h2>Submit a draft to be marked</h2>
+        <p class="muted">Drop or paste a draft. It's saved here; then in your terminal say <em>"mark my draft"</em> and Claude marks it like your professor — a grade, a band, per-criterion scores, feedback in their voice, and the one highest-leverage fix.</p>
+        <div class="grid2">
+          <label>Title <input name="title" required placeholder="Draft: Company Law essay on directors' duties" /></label>
+          <label>Module <input name="module" placeholder="Business Law" /></label>
+        </div>
+        <label>Question / title of the assessment (optional)
+          <input name="question" placeholder="Paste the essay question so marking is on-brief" />
+        </label>
+        <label>Your draft text
+          <textarea name="essay" rows="10" placeholder="Paste your draft here (or use the drop zone above to load a .docx)…"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save draft for marking</button>
+          <span id="mark-save-msg" class="muted"></span>
         </div>
       </form>
     </template>

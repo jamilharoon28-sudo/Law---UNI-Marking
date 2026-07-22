@@ -1,19 +1,75 @@
 {
   "updated": "2026-07-22",
-  "sessionsCount": 0,
+  "sessionsCount": 1,
   "profile": {
-    "summary": "This is the system's memory of how YOU write and how YOU get marked. It is empty until Claude Code studies your work. Add your marked assignments, then in a terminal session say: \"study my marks and update the brain\". Each session makes this sharper.",
-    "currentClassification": null,
-    "targetClassification": null
+    "summary": "First-year Aston Law student (BL1105). First ingested mark is a strong First: 78/100 on a Business Law essay about directors' decisions in financial distress. The writing is already analytical at a first-class level — the marker praised interconnected, 'golden-thread' analysis that elevates away from description, and effective use of high-quality research. The one thing holding back an even higher mark is presentation: OSCOLA referencing and proofreading. The marker was explicit: 'Sort your referencing out and you would have scored the highest in the cohort.'",
+    "currentClassification": "1st",
+    "targetClassification": "1st (top of cohort)"
   },
-  "strengths": [],
-  "weaknesses": [],
-  "recurringFeedback": [],
-  "styleGuide": [],
-  "criteriaInsights": [],
-  "exemplarInsights": [],
-  "goals": [],
+  "strengths": [
+    { "point": "Interconnected, 'golden-thread' analysis — structures the essay so distinct strands (here: company law, financial reporting, tax) are drawn together rather than siloed.", "evidence": ["bl1105-financial-distress-directors"], "confidence": "high" },
+    { "point": "Genuine critical analysis, not description — states a rule then evaluates its effect, tension or limits (e.g. financial reporting 'helps recovery... however it generates pressure').", "evidence": ["bl1105-financial-distress-directors"], "confidence": "high" },
+    { "point": "Large volume of high-quality research used effectively IN the discussion (28 sourced footnotes: Ferran, Armour, Keay, Tjio, Sequana, West Mercia, Finance Act 2020).", "evidence": ["bl1105-financial-distress-directors"], "confidence": "high" },
+    { "point": "Strong work ethic and willingness to write at the target level — the marker rated this the most important characteristic and a direct reason for the grade.", "evidence": ["bl1105-financial-distress-directors"], "confidence": "high" }
+  ],
+  "weaknesses": [
+    { "point": "OSCOLA referencing is the #1 mark-loser.", "advice": "Apply the OSCOLA checklist every time: italicise case names in the body AND footnotes (not in the Table of Cases); give a pinpoint (page/para) on every citation; put footnote markers after the full stop; cite statutes as 'Companies Act 2006, s 172(3)'. See ref-oscola-referencing-checklist.", "evidence": ["bl1105-financial-distress-directors"], "frequency": 1, "trend": "new" },
+    { "point": "Presentation and proofreading — spacing errors and general messiness ('messy here and there').", "advice": "Do a dedicated final proofreading pass for spacing, italics and consistency. At the top band this is pure lost marks on work whose substance already earns them.", "evidence": ["bl1105-financial-distress-directors"], "frequency": 1, "trend": "new" },
+    { "point": "Pinpoint precision — a comment asked to 'pinpoint outside of the grammar'.", "advice": "For every proposition, cite the exact section/paragraph/page, not just the source.", "evidence": ["bl1105-financial-distress-directors"], "frequency": 1, "trend": "new" }
+  ],
+  "recurringFeedback": [
+    { "theme": "critical analysis", "count": 1, "sentiment": "positive", "examples": ["bl1105-financial-distress-directors"] },
+    { "theme": "authority / citation", "count": 1, "sentiment": "negative", "examples": ["bl1105-financial-distress-directors"] },
+    { "theme": "presentation / proofreading", "count": 1, "sentiment": "negative", "examples": ["bl1105-financial-distress-directors"] }
+  ],
+  "styleGuide": [
+    "Anchor every essay on ONE golden thread and structure it so all strands converge — this is what earned your First; make it your default method, not a one-off.",
+    "Analyse, don't describe: after every rule, add a sentence on its effect, tension or limit. You already do this well — protect it.",
+    "Ground every proposition in authority, and deploy research inside the argument (as you did with Ferran, Armour, Keay), never as decoration.",
+    "OSCOLA — italicise case names in the body and footnotes (e.g. Salomon v A Salomon & Co Ltd); never in the Table of Cases.",
+    "OSCOLA — give a pinpoint (page or paragraph) on every citation, and put the footnote marker after the full stop.",
+    "Run a dedicated proofreading pass for spacing and consistency before submitting — treat top-band presentation as the ABSOLUTE minimum, in the marker's words."
+  ],
+  "criteriaInsights": [
+    { "criterion": "Critical Analysis", "note": "Operating at first-class level — the interconnected 'golden thread' is the standout. This is the engine of your grade; keep pushing it into even sharper evaluation of academic disagreement." },
+    { "criterion": "Engagement with literature", "note": "A real strength: lots of quality research used effectively. Next step is to challenge/debate commentators more explicitly, not just deploy them." },
+    { "criterion": "Authority & Referencing", "note": "The clear ceiling. Substance is 1st-class; OSCOLA is not yet. Fixing this alone was, per the marker, worth top-of-cohort." },
+    { "criterion": "Written Expression", "note": "Fluent and analytical, but let down by spacing/proofing slips. A quick polish pass closes this gap." }
+  ],
+  "exemplarInsights": [
+    { "point": "A First is defined by interconnected critical analysis grounded in authority — evaluation over description, a defended thesis, and challenge of commentary.", "advice": "Keep making the moves in ref-first-class-law-essay-standard; you already hit 3-5 of them.", "evidence": ["ref-first-class-law-essay-standard"] },
+    { "point": "At the top band, presentation and OSCOLA are not optional polish — they are where marks are won or lost once the analysis is strong.", "advice": "Adopt ref-oscola-referencing-checklist as a pre-submission gate.", "evidence": ["ref-oscola-referencing-checklist"] }
+  ],
+  "markingProfile": {
+    "summary": "How to mark Haroon's work like his BL1105 professor. The professor rewards interconnected critical analysis and effective research above all, is encouraging but sets a high bar, and is unforgiving on OSCOLA/presentation once the substance is strong. Moderated by IM-SP ('Agree mark').",
+    "rubric": "aston-bl1105-law-essay",
+    "priorities": [
+      "PRIMARY: interconnected, critical analysis via a golden thread — elevation away from description. This drives the band more than anything else.",
+      "SECONDARY: volume and effective use of high-quality research within the discussion.",
+      "THEN: accurate legal knowledge (statute + case law) and thesis-led structure.",
+      "MARK-LOSER: OSCOLA referencing (italics, pinpoints, footnotes) and presentation/spacing — penalise these visibly at the top band.",
+      "Reward effort and willingness to write at level; treat first-year work as developing, not required to be perfect."
+    ],
+    "voice": "Encouraging, personal and direct, but firm. Affirms genuine achievement ('you have earned this grade'), then names the specific fix without softening it ('Sort your referencing out'), and holds the student to a rising standard ('set this as your ABSOLUTE minimum'). Ends on belief in the student's potential.",
+    "redLines": [
+      "Case names not italicised.",
+      "Missing pinpoints / non-OSCOLA citations.",
+      "Description without evaluation.",
+      "Spacing and proofreading errors."
+    ],
+    "calibration": [
+      { "assignmentId": "bl1105-financial-distress-directors", "actualMark": 78, "band": "1st", "note": "Reference point: interconnected analysis + strong research at a 1st; ~mid-to-high 70s ceiling capped by referencing/presentation. Use this as the anchor when predicting marks." }
+    ]
+  },
+  "goals": [
+    { "goal": "Master OSCOLA and make it a pre-submission checklist — the single highest-leverage move for your grade.", "status": "active", "linkedWeakness": "OSCOLA referencing is the #1 mark-loser." },
+    { "goal": "Keep the golden-thread method as your default essay structure.", "status": "active", "linkedWeakness": null },
+    { "goal": "Build and run a proofreading checklist (spacing, italics, pinpoints) on every draft.", "status": "active", "linkedWeakness": "Presentation and proofreading." }
+  ],
   "changelog": [
-    { "date": "2026-07-22", "note": "System created. Brain initialised and waiting for its first learning session." }
+    { "date": "2026-07-22", "note": "System created; brain initialised." },
+    { "date": "2026-07-22", "note": "Session 1: ingested first real assignment — BL1105 Business Law essay, 78/100 (1st), Aston. Learned that interconnected 'golden-thread' critical analysis is the student's core strength, and OSCOLA referencing + presentation is the single biggest mark-loser (marker: fixing it alone was worth top-of-cohort). Note: the per-criterion numeric scores on this assignment are Claude's inference from qualitative feedback — the marker gave a grade-boundary narrative, not a numeric rubric." },
+    { "date": "2026-07-22", "note": "Researched and ingested reference material: Aston/UK classification bands, first-class law-essay standard, and an OSCOLA checklist (data/exemplars/ref-*). Aston uses the standard UK scale (1st >=70), which the analysis engine already matches." },
+    { "date": "2026-07-22", "note": "Built a marking profile calibrated to the BL1105 marker (priorities, voice, red lines, calibration anchor at 78) plus an Aston-weighted rubric, so the system can mark Haroon's drafts the way his professor would." }
   ]
 }

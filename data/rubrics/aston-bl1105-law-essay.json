@@ -1,0 +1,21 @@
+{
+  "id": "aston-bl1105-law-essay",
+  "name": "Aston Law essay rubric (calibrated to BL1105 marker)",
+  "scale": "uk-percent",
+  "note": "Weightings inferred from the BL1105 marker's demonstrated priorities: interconnected critical analysis is the primary driver of a 1st; referencing/presentation is the main mark-loser at the top band.",
+  "criteria": [
+    { "name": "Critical Analysis", "outOf": 10, "weight": 0.30, "description": "Interconnected analysis via a 'golden thread'; evaluation over description; challenges commentary." },
+    { "name": "Engagement with literature", "outOf": 10, "weight": 0.20, "description": "Volume and effective USE of high-quality research within the discussion." },
+    { "name": "Legal Knowledge", "outOf": 10, "weight": 0.15, "description": "Accurate, relevant statute and case law." },
+    { "name": "Structure", "outOf": 10, "weight": 0.15, "description": "Thesis-led; strands drawn together; signposting." },
+    { "name": "Authority & Referencing", "outOf": 10, "weight": 0.12, "description": "OSCOLA: italicised case names, pinpoints, footnotes. The top-band mark-loser." },
+    { "name": "Written Expression", "outOf": 10, "weight": 0.08, "description": "Clarity, concision, proofreading, spacing." }
+  ],
+  "classificationBands": [
+    { "min": 70, "label": "1st", "meaning": "Original, critical, authoritative; interconnected analysis, elevated away from description." },
+    { "min": 60, "label": "2:1", "meaning": "Strong, well-argued, some critical depth." },
+    { "min": 50, "label": "2:2", "meaning": "Sound but largely descriptive." },
+    { "min": 40, "label": "3rd", "meaning": "Basic; gaps in knowledge or analysis." },
+    { "min": 0, "label": "Fail", "meaning": "Below threshold." }
+  ]
+}

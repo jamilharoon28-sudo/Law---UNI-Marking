@@ -11,6 +11,7 @@ const url = require('url');
 
 const store = require('./lib/store');
 const { analyse, analyseExemplars, findGaps } = require('./lib/analysis');
+const ingest = require('./lib/ingest');
 
 const PORT = process.env.PORT || 4321;
 const PUBLIC = path.join(__dirname, 'public');
@@ -53,6 +54,24 @@ function readBody(req) {
         reject(new Error('Invalid JSON body'));
       }
     });
+    req.on('error', reject);
+  });
+}
+
+function readRawBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > 25 * 1024 * 1024) {
+        reject(new Error('File too large (25MB max).'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
 }
@@ -101,6 +120,10 @@ async function handleApi(req, res, pathname, query) {
           hasEssay: Boolean(a.essay),
           hasFeedback: Boolean(a.feedback),
           criteriaCount: (a.criteria || []).length,
+          needsReview: Boolean(a.needsReview),
+          awaitingMark: Boolean(a.awaitingMark),
+          predictedMark: a.markResult && typeof a.markResult.mark === 'number' ? a.markResult.mark : null,
+          predictedClass: a.markResult ? a.markResult.classification : null,
           tags: a.tags || [],
         })),
         exemplars: exemplars.map((e) => ({
@@ -113,6 +136,8 @@ async function handleApi(req, res, pathname, query) {
           grade: e.grade,
           source: e.source,
           hasText: Boolean(e.text),
+          needsReview: Boolean(e.needsReview),
+          generated: Boolean(e.generated),
           tags: e.tags || [],
         })),
       });
@@ -161,6 +186,17 @@ async function handleApi(req, res, pathname, query) {
       return sendJson(res, ok ? 200 : 404, { deleted: ok });
     }
 
+    // POST /api/ingest — drop a .docx/.txt/.md; extract text into a draft.
+    // Headers: x-filename, x-target (assignment | exemplar | auto).
+    if (req.method === 'POST' && pathname === '/api/ingest') {
+      const filename = req.headers['x-filename'] ? decodeURIComponent(req.headers['x-filename']) : 'dropped.txt';
+      const target = req.headers['x-target'] || 'auto';
+      const buffer = await readRawBody(req);
+      if (!buffer.length) return sendJson(res, 400, { error: 'Empty upload.' });
+      const out = ingest.ingestBuffer(filename, buffer, target);
+      return sendJson(res, 200, out);
+    }
+
     // GET /api/knowledge
     if (req.method === 'GET' && pathname === '/api/knowledge') {
       return sendJson(res, 200, store.getKnowledge());
@@ -192,10 +228,41 @@ const server = http.createServer((req, res) => {
   serveStatic(res, pathname);
 });
 
+// Watch data/inbox/ so simply dropping a file into that folder ingests it.
+function startInboxWatcher() {
+  ingest.ensureInbox();
+  // Sweep anything already sitting there at startup.
+  const initial = ingest.processInbox();
+  for (const r of initial) {
+    if (r.error) console.log(`  inbox: skipped ${r.file} — ${r.error}`);
+    else console.log(`  inbox: ingested ${r.file} as ${r.kind} (${r.record.id})`);
+  }
+  const debounce = new Map();
+  try {
+    fs.watch(ingest.INBOX, (_event, filename) => {
+      if (!filename || filename.startsWith('_') || filename.startsWith('.')) return;
+      if (!/\.(docx|txt|md|markdown)$/i.test(filename)) return;
+      clearTimeout(debounce.get(filename));
+      // Wait a beat so the file finishes writing before we read it.
+      debounce.set(filename, setTimeout(() => {
+        debounce.delete(filename);
+        ingest.processInbox((r) => {
+          if (r.error) console.log(`  inbox: skipped ${r.file} — ${r.error}`);
+          else console.log(`  inbox: ingested ${r.file} as ${r.kind} (${r.record.id}) — mark it up in the app`);
+        });
+      }, 700));
+    });
+  } catch (err) {
+    console.log(`  (inbox watch unavailable: ${err.message} — use "npm run ingest" instead)`);
+  }
+}
+
 server.listen(PORT, () => {
   store.ensureDirs();
   console.log(`\n  UNI Marks Learning System`);
   console.log(`  Dashboard:  http://localhost:${PORT}`);
   console.log(`  Data dir:   ${store.DATA}`);
+  console.log(`  Drop files: ${ingest.INBOX}`);
+  startInboxWatcher();
   console.log(`\n  Press Ctrl+C to stop.\n`);
 });

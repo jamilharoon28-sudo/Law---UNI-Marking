@@ -128,5 +128,23 @@ button.ghost { background: transparent; border: 1px dashed var(--line); color: v
 .detail pre { white-space: pre-wrap; word-wrap: break-word; background: var(--panel-2); padding: .9rem; border-radius: 10px; font-size: .85rem; line-height: 1.55; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .back { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; margin-bottom: .8rem; font-size: .9rem; }
 
+.dropzone {
+  border: 2px dashed var(--line); border-radius: var(--radius); padding: 1.6rem 1.2rem;
+  text-align: center; color: var(--muted); background: var(--panel); cursor: pointer;
+  transition: border-color .15s, background .15s; margin-bottom: 1rem;
+}
+.dropzone:hover { border-color: var(--accent); }
+.dropzone.drag { border-color: var(--accent); background: var(--panel-2); color: var(--text); }
+.dropzone strong { color: var(--text); }
+.dropzone .dz-sub { font-size: .78rem; margin-top: .3rem; }
+.dropzone input[type="file"] { display: none; }
+.review-flag { display:inline-block; margin-left:.4rem; }
+.badge-gen { background: rgba(126,224,192,.18); color: var(--accent-2); }
+
+.mark-report { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem; background: var(--panel-2); }
+.mark-head { display: flex; align-items: center; gap: 1.2rem; margin-bottom: .8rem; }
+.mark-score { font-size: 2.6rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.mark-score span { font-size: 1rem; color: var(--muted); font-weight: 500; }
+
 .foot { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1.4rem 3rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: .78rem; }
 .foot .hint { text-align: right; }
