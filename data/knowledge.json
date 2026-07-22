@@ -11,6 +11,7 @@
   "recurringFeedback": [],
   "styleGuide": [],
   "criteriaInsights": [],
+  "exemplarInsights": [],
   "goals": [],
   "changelog": [
     { "date": "2026-07-22", "note": "System created. Brain initialised and waiting for its first learning session." }

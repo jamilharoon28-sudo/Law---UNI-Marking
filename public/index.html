@@ -19,6 +19,7 @@
         <button data-tab="dashboard" class="active">Dashboard</button>
         <button data-tab="coaching">Coaching</button>
         <button data-tab="assignments">Assignments</button>
+        <button data-tab="library">Model answers</button>
         <button data-tab="add">+ Add work</button>
       </nav>
     </header>
@@ -64,6 +65,56 @@
         <div class="form-actions">
           <button type="submit" class="primary">Save assignment</button>
           <span id="save-msg" class="muted"></span>
+        </div>
+      </form>
+    </template>
+
+    <template id="tpl-exemplar-form">
+      <form class="card form" id="exemplar-form">
+        <h2>Add a model answer or exemplar</h2>
+        <p class="muted">This is what "excellent" looks like — a first-class answer, a lecturer's model answer, a marking scheme. Claude learns from these to coach you toward the top band.</p>
+        <div class="grid2">
+          <label>Title <input name="title" required placeholder="Model answer: Consideration problem question" /></label>
+          <label>Module <input name="module" placeholder="Contract Law" /></label>
+          <label>Kind
+            <select name="kind">
+              <option value="model-answer">Model answer</option>
+              <option value="first-class-exemplar">First-class exemplar</option>
+              <option value="marking-scheme">Marking scheme / criteria</option>
+              <option value="past-paper">Past paper / question</option>
+              <option value="guidance">Guidance / how-to</option>
+              <option value="lecture-note">Lecture note</option>
+            </select>
+          </label>
+          <label>Type
+            <select name="type">
+              <option value="essay">Essay</option>
+              <option value="problem-question">Problem question</option>
+              <option value="exam">Exam</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>Classification (if known)
+            <select name="classification">
+              <option value="">—</option>
+              <option value="1st">1st</option>
+              <option value="2:1">2:1</option>
+              <option value="2:2">2:2</option>
+            </select>
+          </label>
+          <label>Mark (if known) <input name="mark" type="number" step="0.1" placeholder="78" /></label>
+          <label>Source <input name="source" placeholder="Lecturer / exemplar bank / textbook" /></label>
+          <label>Tags (comma sep) <input name="tags" placeholder="consideration, IRAC" /></label>
+        </div>
+        <label>The text (paste the model answer / exemplar / scheme in full)
+          <textarea name="text" rows="8" placeholder="Paste the full model answer here so Claude can study exactly what a top answer does…"></textarea>
+        </label>
+        <label>Why it's good (optional — your or Claude's notes on what makes it excellent)
+          <textarea name="whyItsGood" rows="3" placeholder="e.g. opens with a crisp thesis, weaves authority into every point, evaluates rather than describes…"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save to library</button>
+          <span id="ex-save-msg" class="muted"></span>
         </div>
       </form>
     </template>

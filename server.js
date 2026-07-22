@@ -10,7 +10,7 @@ const path = require('path');
 const url = require('url');
 
 const store = require('./lib/store');
-const { analyse } = require('./lib/analysis');
+const { analyse, analyseExemplars, findGaps } = require('./lib/analysis');
 
 const PORT = process.env.PORT || 4321;
 const PUBLIC = path.join(__dirname, 'public');
@@ -80,10 +80,15 @@ async function handleApi(req, res, pathname, query) {
     // GET /api/overview — everything the dashboard needs in one call.
     if (req.method === 'GET' && pathname === '/api/overview') {
       const assignments = store.listAssignments();
+      const exemplars = store.listExemplars();
       const knowledge = store.getKnowledge();
       const analysis = analyse(assignments);
+      const exemplarAnalysis = analyseExemplars(exemplars);
+      const gaps = findGaps(analysis, exemplarAnalysis);
       return sendJson(res, 200, {
         analysis,
+        exemplarAnalysis,
+        gaps,
         knowledge,
         assignments: assignments.map((a) => ({
           id: a.id,
@@ -97,6 +102,18 @@ async function handleApi(req, res, pathname, query) {
           hasFeedback: Boolean(a.feedback),
           criteriaCount: (a.criteria || []).length,
           tags: a.tags || [],
+        })),
+        exemplars: exemplars.map((e) => ({
+          id: e.id,
+          title: e.title,
+          kind: e.kind,
+          module: e.module,
+          type: e.type,
+          classification: e.classification,
+          grade: e.grade,
+          source: e.source,
+          hasText: Boolean(e.text),
+          tags: e.tags || [],
         })),
       });
     }
@@ -120,6 +137,27 @@ async function handleApi(req, res, pathname, query) {
     if (req.method === 'DELETE' && pathname.startsWith('/api/assignments/')) {
       const id = decodeURIComponent(pathname.split('/').pop());
       const ok = store.deleteAssignment(id);
+      return sendJson(res, ok ? 200 : 404, { deleted: ok });
+    }
+
+    // GET /api/exemplars/:id — full model answer / exemplar incl. text.
+    if (req.method === 'GET' && pathname.startsWith('/api/exemplars/')) {
+      const id = decodeURIComponent(pathname.split('/').pop());
+      const e = store.getExemplar(id);
+      if (!e) return sendJson(res, 404, { error: 'Not found' });
+      return sendJson(res, 200, e);
+    }
+
+    // POST /api/exemplars — add a model answer / first-class example / scheme.
+    if (req.method === 'POST' && pathname === '/api/exemplars') {
+      const body = await readBody(req);
+      return sendJson(res, 200, store.saveExemplar(body));
+    }
+
+    // DELETE /api/exemplars/:id
+    if (req.method === 'DELETE' && pathname.startsWith('/api/exemplars/')) {
+      const id = decodeURIComponent(pathname.split('/').pop());
+      const ok = store.deleteExemplar(id);
       return sendJson(res, ok ? 200 : 404, { deleted: ok });
     }
 

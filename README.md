@@ -10,13 +10,21 @@ accumulated work, updates a growing "brain" of insights (`data/knowledge.json`),
 and coaches you. The web app is your dashboard onto all of it.
 
 ```
-┌─ you add marked work ──► data/assignments/*.json  (grade, feedback, rubric, essay)
+┌─ your marked work ──────► data/assignments/*.json  (grade, feedback, rubric, essay)
+├─ what "excellent" is ──► data/exemplars/*.json     (model answers, first-class
+│                                                     exemplars, marking schemes)
 │
-├─ Claude Code studies it ──► data/knowledge.json   (the "brain": strengths,
-│   (each terminal session)                          weaknesses, your style rules)
+├─ Claude Code studies both ──► data/knowledge.json  (the "brain": strengths,
+│   (each terminal session)                           weaknesses, your style rules,
+│                                                      what top answers do)
 │
-└─ web dashboard ──► trends, weakest criteria, feedback themes, your coaching
+└─ web dashboard ──► trends, weakest criteria, feedback themes, the gap to a
+                     top answer, and your personalised coaching
 ```
+
+It learns from **two sides**: your own marks and feedback (where you lose marks),
+and a library of **model answers and top exemplars** (what winning answers do).
+The most valuable coaching comes from the gap between them.
 
 ## Quick start
 
@@ -46,6 +54,18 @@ the example. This is the most powerful: paste your *entire* essay into the
 
 The richer each record (real feedback + real essay text + rubric scores), the
 more the system can learn.
+
+## Adding model answers & exemplars (aim points)
+
+Open the **Model answers** tab and add anything that shows what excellent looks
+like — a lecturer's model answer, a first-class essay, a marking scheme, a past
+paper. Paste the full text and, if you like, a note on *why* it's good. Or drop a
+JSON file into `data/exemplars/` following the shape of the seeded example.
+
+The dashboard then shows **"the gap to a top answer"**: themes that strong
+answers lean on *and* your feedback keeps flagging — your highest-leverage focus.
+In a session, Claude reads these exemplars and coaches you toward the specific
+moves that lift an answer into the top band.
 
 ## Making it learn (the important part)
 
@@ -80,6 +100,7 @@ The full protocol Claude follows lives in [`CLAUDE.md`](./CLAUDE.md).
 | `lib/analysis.js` | Deterministic engine: grade trends, per-criterion averages, feedback-theme mining, word-count correlation. |
 | `public/` | The dashboard (vanilla HTML/CSS/JS, inline SVG charts). |
 | `data/assignments/` | Your marked work, one JSON per piece. |
+| `data/exemplars/` | Model answers, first-class exemplars, marking schemes — what to aim at. |
 | `data/rubrics/` | Marking criteria templates. |
 | `data/knowledge.json` | The brain — Claude's accumulated understanding of you. |
 | `scripts/add-assignment.js` | Interactive CLI to add a piece. |

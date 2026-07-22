@@ -51,6 +51,7 @@ function render(tab) {
   if (tab === 'dashboard') return renderDashboard();
   if (tab === 'coaching') return renderCoaching();
   if (tab === 'assignments') return renderAssignments();
+  if (tab === 'library') return renderLibrary();
   if (tab === 'add') return renderAddForm();
 }
 
@@ -169,6 +170,19 @@ function renderDashboard() {
       </div>
     </div>
 
+    ${STATE.gaps && STATE.gaps.length ? `<div class="card full" style="margin-top:1rem">
+      <h2>The gap to a top answer</h2>
+      <p class="muted">Themes that strong answers in your library lean on <em>and</em> your feedback keeps flagging — your highest-leverage focus.</p>
+      ${STATE.gaps.map((g) => `<div class="theme-item">
+        <span class="theme-name">${esc(g.theme)}</span>
+        <span class="theme-meta"><span class="pill good">${g.exemplarCount}× in model answers</span>
+        ${g.weakScore != null ? `<span class="pill bad">you: ${g.weakScore}% on this criterion</span>` : ''}
+        ${g.flaggedInFeedback ? `<span class="pill warn">flagged ${g.flaggedInFeedback}× in feedback</span>` : ''}</span></div>`).join('')}
+    </div>` : (STATE.exemplarAnalysis && STATE.exemplarAnalysis.count === 0 ? `<div class="card full" style="margin-top:1rem">
+      <h2>Add model answers to unlock gap analysis</h2>
+      <p class="muted">Put first-class exemplars or model answers in the <strong>Model answers</strong> tab. The system will compare what top answers do against where you lose marks, and show you the gap.</p>
+    </div>` : '')}
+
     ${a.wordCountInsight ? `<div class="card full" style="margin-top:1rem">
       <h2>Does length help you?</h2>
       <p class="muted">Correlation between word count and grade: <strong>${a.wordCountInsight.correlation}</strong>
@@ -210,6 +224,9 @@ function renderCoaching() {
 
     ${k.styleGuide.length ? `<div class="section-title">Your personalised writing rules</div>
       <div class="card full"><ul class="list">${k.styleGuide.map((s) => `<li class="kpoint">${esc(s)}</li>`).join('')}</ul></div>` : ''}
+
+    ${(k.exemplarInsights && k.exemplarInsights.length) ? `<div class="section-title">What top answers do (learned from your model answers)</div>
+      <div class="card full">${k.exemplarInsights.map(kpoint).join('')}</div>` : ''}
 
     ${k.goals.length ? `<div class="section-title">Active goals</div>
       <div class="card full">${k.goals.map((g) => `<div class="kpoint">${esc(g.goal || g)}
@@ -274,6 +291,106 @@ async function showDetail(id) {
   document.getElementById('back').addEventListener('click', () => {
     [...tabs.children].forEach((b) => b.classList.toggle('active', b.dataset.tab === 'assignments'));
     renderAssignments();
+  });
+}
+
+// ---------- Library (model answers & exemplars) ----------
+const KIND_LABEL = {
+  'model-answer': 'Model answer',
+  'first-class-exemplar': 'First-class exemplar',
+  'marking-scheme': 'Marking scheme',
+  'past-paper': 'Past paper',
+  'guidance': 'Guidance',
+  'lecture-note': 'Lecture note',
+};
+
+function renderLibrary() {
+  const items = STATE.exemplars || [];
+  const ex = STATE.exemplarAnalysis || { count: 0, themes: [] };
+
+  const insights = ex.count
+    ? `<div class="card full">
+        <h2>What strong answers emphasise</h2>
+        <p class="muted">Mined from ${ex.count} item${ex.count === 1 ? '' : 's'} in your library.</p>
+        ${ex.themes.length ? ex.themes.slice(0, 8).map((t) =>
+          `<div class="theme-item"><span class="theme-name">${esc(t.theme)}</span>
+           <span class="theme-meta"><span class="pill good">${t.count}×</span></span></div>`).join('')
+          : '<p class="muted">Add text to your exemplars to mine what they emphasise.</p>'}
+      </div>`
+    : '';
+
+  const list = items.length
+    ? `<div class="card full"><table class="assign">
+        <thead><tr><th>Title</th><th>Kind</th><th>Module</th><th>Grade</th><th>Text</th></tr></thead>
+        <tbody>${items.map((e) => `<tr data-exid="${esc(e.id)}">
+          <td>${esc(e.title)}</td>
+          <td class="muted">${esc(KIND_LABEL[e.kind] || e.kind || '')}</td>
+          <td class="muted">${esc(e.module || '')}</td>
+          <td>${classPill(e.classification) || (e.grade && e.grade.mark != null ? e.grade.mark + '%' : '—')}</td>
+          <td>${e.hasText ? '✓' : '—'}</td>
+        </tr>`).join('')}</tbody></table></div>`
+    : `<div class="empty"><h2>No model answers yet</h2>
+        <p>Add a first-class exemplar, a lecturer's model answer, or a marking scheme below.<br/>
+        This is how the system learns what the <em>best</em> answers look like — not just how you currently write.</p></div>`;
+
+  view.innerHTML = `
+    <p class="muted" style="margin:0 0 1rem">Your target library — examples of excellent work to aim at. Claude studies these to coach you toward the top band.</p>
+    ${insights}
+    <div class="section-title">Library</div>
+    ${list}
+    <div style="margin-top:1.2rem"></div>
+    <div id="ex-form-slot"></div>
+  `;
+
+  view.querySelectorAll('tr[data-exid]').forEach((tr) =>
+    tr.addEventListener('click', () => showExemplar(tr.dataset.exid)));
+
+  // Mount the add-exemplar form.
+  const slot = document.getElementById('ex-form-slot');
+  slot.appendChild(document.getElementById('tpl-exemplar-form').content.cloneNode(true));
+  const form = document.getElementById('exemplar-form');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const payload = {
+      title: fd.get('title'),
+      module: fd.get('module') || undefined,
+      kind: fd.get('kind'),
+      type: fd.get('type'),
+      classification: fd.get('classification') || undefined,
+      grade: fd.get('mark') ? { mark: parseFloat(fd.get('mark')), outOf: 100 } : undefined,
+      source: fd.get('source') || undefined,
+      text: fd.get('text') || undefined,
+      whyItsGood: fd.get('whyItsGood') || undefined,
+      tags: fd.get('tags') ? fd.get('tags').split(',').map((s) => s.trim()).filter(Boolean) : [],
+    };
+    const msg = document.getElementById('ex-save-msg');
+    try {
+      await api('/api/exemplars', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      msg.textContent = 'Saved ✓ reloading…';
+      STATE = await api('/api/overview');
+      renderLibrary();
+    } catch (err) {
+      msg.textContent = 'Error: ' + err.message;
+    }
+  });
+}
+
+async function showExemplar(id) {
+  const e = await api('/api/exemplars/' + encodeURIComponent(id));
+  view.innerHTML = `<button class="back" id="back">← library</button>
+    <div class="detail">
+      <h2>${esc(e.title)}</h2>
+      <p class="muted">${esc(KIND_LABEL[e.kind] || e.kind || '')} · ${esc(e.module || '')}
+        ${e.classification ? '· ' + classPill(e.classification) : ''}
+        ${e.grade && e.grade.mark != null ? '· ' + e.grade.mark + '%' : ''}
+        ${e.source ? '· source: ' + esc(e.source) : ''}</p>
+      ${e.whyItsGood ? `<div class="section-title">Why it's good</div><pre>${esc(e.whyItsGood)}</pre>` : ''}
+      ${e.text ? `<div class="section-title">The text</div><pre>${esc(e.text)}</pre>` : '<p class="muted">No text saved for this item.</p>'}
+    </div>`;
+  document.getElementById('back').addEventListener('click', () => {
+    [...tabs.children].forEach((b) => b.classList.toggle('active', b.dataset.tab === 'library'));
+    renderLibrary();
   });
 }
 
