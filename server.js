@@ -12,6 +12,7 @@ const url = require('url');
 const store = require('./lib/store');
 const { analyse, analyseExemplars, findGaps } = require('./lib/analysis');
 const ingest = require('./lib/ingest');
+const { buildMarkedDocx } = require('./lib/docx-write');
 
 const PORT = process.env.PORT || 4321;
 const PUBLIC = path.join(__dirname, 'public');
@@ -141,6 +142,30 @@ async function handleApi(req, res, pathname, query) {
           tags: e.tags || [],
         })),
       });
+    }
+
+    // GET /api/assignments/:id/marked.docx — download the marked-up Word file.
+    if (req.method === 'GET' && /^\/api\/assignments\/.+\/marked\.docx$/.test(pathname)) {
+      const id = decodeURIComponent(pathname.replace(/^\/api\/assignments\//, '').replace(/\/marked\.docx$/, ''));
+      const a = store.getAssignment(id);
+      if (!a) return sendJson(res, 404, { error: 'Not found' });
+      if (!a.markResult) return sendJson(res, 400, { error: 'This draft has not been marked yet. In your terminal, say "mark my draft".' });
+      const paragraphs = String(a.essay || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+      const docx = buildMarkedDocx({
+        title: a.title || 'Marked draft',
+        meta: { module: a.module, question: a.question },
+        paragraphs,
+        comments: (a.markResult.inlineComments || []).map((c) => ({ ref: c.ref, quote: c.quote, note: c.note })),
+        markResult: a.markResult,
+      });
+      const fname = `${(a.id || 'draft').replace(/[^a-z0-9-]+/gi, '-')}-marked.docx`;
+      res.writeHead(200, {
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'Content-Disposition': `attachment; filename="${fname}"`,
+        'Content-Length': docx.length,
+        'Cache-Control': 'no-store',
+      });
+      return res.end(docx);
     }
 
     // GET /api/assignments/:id — full record incl. essay + feedback.

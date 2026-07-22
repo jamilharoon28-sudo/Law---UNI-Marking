@@ -93,16 +93,24 @@ The system should mark like the user's own professors. Do this:
    - per-criterion scores against the rubric, each with a one-line reason,
    - **general feedback written in the professor's voice** (see
      `markingProfile.voice`) — encouraging but firm, affirm what's earned then
-     name the fix without softening,
-   - specific in-line comments tied to the text,
+     name the fix without softening. Make it detailed (several sentences).
+   - **in-line comments pinpointed to the text**: each MUST include `quote` — the
+     exact substring from the draft it refers to — plus a `ref` label
+     (`Comment 1`, …) and the `note`. Quote real sentences; this is what lets the
+     system anchor a Word comment to that spot, exactly like the user's Grademark
+     reports. Aim for 5-15 in-line comments across the draft.
    - the single **highest-leverage fix** (`topFix`).
    Calibrate against `markingProfile.calibration` (e.g. the BL1105 anchor at 78):
    don't inflate. Apply the red lines (OSCOLA, description-without-evaluation,
    presentation) exactly as the real marker did.
 4. Write it back as `markResult` on the record via `POST /api/assignments`
    (include the draft's `id`, set `awaitingMark:false`), shaped as:
-   `{ markedBy, date, mark, outOf:100, classification, criteria:[{name,score,outOf,comment}], general, inlineComments:[{ref,note}], topFix }`.
+   `{ markedBy, date, mark, outOf:100, classification, criteria:[{name,score,outOf,comment}], general, inlineComments:[{ref,quote,note}], topFix }`.
    Then tell the user the mark and the one thing to change.
+5. The user can then **download the marked-up `.docx`** from the app (or hit
+   `GET /api/assignments/<id>/marked.docx`): their draft with real Word comments
+   anchored to each `quote`, and the detailed feedback report at the bottom —
+   the same format their marks come back in.
 
 Marking is a prediction to coach with, not an official grade — say so.
 

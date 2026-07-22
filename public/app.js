@@ -475,8 +475,14 @@ function markReport(a) {
         <span class="theme-meta">${c.score}/${c.outOf || 10}</span></div>
         ${c.comment ? `<p class="muted" style="font-size:.82rem;margin:.2rem 0 .5rem">${esc(c.comment)}</p>` : ''}`).join('')}` : ''}
     ${m.general ? `<div class="section-title">Feedback (in your professor's voice)</div><pre>${esc(m.general)}</pre>` : ''}
-    ${(m.inlineComments || []).length ? `<div class="section-title">In-line comments</div>
-      ${m.inlineComments.map((c) => `<div class="kpoint"><strong>${esc(c.ref || '•')}:</strong> ${esc(c.note)}</div>`).join('')}` : ''}
+    ${(m.inlineComments || []).length ? `<div class="section-title">In-line comments (pinpointed to your text)</div>
+      ${m.inlineComments.map((c, i) => `<div class="kpoint">
+        <strong>${esc(c.ref || 'Comment ' + (i + 1))}:</strong> ${esc(c.note)}
+        ${c.quote ? `<div class="k-evidence">on: “${esc(c.quote)}”</div>` : ''}
+      </div>`).join('')}` : ''}
+    <div style="margin-top:1rem">
+      <a class="dl-btn" href="/api/assignments/${encodeURIComponent(a.id)}/marked.docx">⭳ Download marked .docx (with Word comments)</a>
+    </div>
   </div>`;
 }
 
