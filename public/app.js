@@ -610,7 +610,6 @@ function renderMark(prefill) {
       title: fd.get('title'),
       module: fd.get('module') || undefined,
       type: 'draft',
-      format: fd.get('format') || 'grademark',
       awaitingMark: true,
       needsReview: false,
       question: fd.get('question') || undefined,
