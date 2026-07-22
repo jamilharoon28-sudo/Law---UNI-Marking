@@ -1,0 +1,335 @@
+'use strict';
+
+// Frontend for the UNI Marks Learning System. Pure vanilla JS, no build step.
+
+const view = document.getElementById('view');
+const tabs = document.getElementById('tabs');
+let STATE = null;
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
+  return res.json();
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+  );
+}
+
+function trendPill(t) {
+  const map = { improving: 'good', declining: 'bad', steady: 'flat' };
+  return `<span class="pill ${map[t] || 'flat'}">${esc(t || '—')}</span>`;
+}
+function classPill(c) {
+  const rank = { '1st': 'good', '2:1': 'good', '2:2': 'warn', '3rd': 'bad', 'Fail': 'bad' };
+  return c ? `<span class="pill ${rank[c] || 'flat'}">${esc(c)}</span>` : '';
+}
+
+// --- Tabs ---
+tabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-tab]');
+  if (!btn) return;
+  [...tabs.children].forEach((b) => b.classList.toggle('active', b === btn));
+  render(btn.dataset.tab);
+});
+
+async function load() {
+  try {
+    STATE = await api('/api/overview');
+    document.getElementById('foot-status').textContent =
+      `${STATE.analysis.totals.assignments} assignments · brain updated ${STATE.knowledge.updated} · ${STATE.knowledge.sessionsCount} learning sessions`;
+    render('dashboard');
+  } catch (err) {
+    view.innerHTML = `<div class="empty">Could not load data: ${esc(err.message)}<br/>Is the server running? <code>node server.js</code></div>`;
+  }
+}
+
+function render(tab) {
+  if (!STATE) return;
+  if (tab === 'dashboard') return renderDashboard();
+  if (tab === 'coaching') return renderCoaching();
+  if (tab === 'assignments') return renderAssignments();
+  if (tab === 'add') return renderAddForm();
+}
+
+// ---------- Dashboard ----------
+function lineChart(timeline) {
+  if (!timeline.length) return '<p class="muted">No graded work yet.</p>';
+  const W = 720, H = 220, pad = 34;
+  const pts = timeline;
+  const xStep = pts.length > 1 ? (W - pad * 2) / (pts.length - 1) : 0;
+  const ys = pts.map((p) => p.pct);
+  const minY = Math.min(40, Math.min(...ys) - 5);
+  const maxY = Math.max(80, Math.max(...ys) + 5);
+  const scaleY = (v) => H - pad - ((v - minY) / (maxY - minY)) * (H - pad * 2);
+  const scaleX = (i) => pad + i * xStep;
+  const linePts = pts.map((p, i) => `${scaleX(i)},${scaleY(p.pct)}`).join(' ');
+  const area = `${scaleX(0)},${H - pad} ${linePts} ${scaleX(pts.length - 1)},${H - pad}`;
+  const grids = [40, 50, 60, 70]
+    .filter((g) => g >= minY && g <= maxY)
+    .map((g) => `<line class="grid-line" x1="${pad}" y1="${scaleY(g)}" x2="${W - pad}" y2="${scaleY(g)}"/>
+       <text class="axis-label" x="4" y="${scaleY(g) + 3}">${g}</text>`)
+    .join('');
+  const dots = pts
+    .map((p, i) => `<circle class="pt" cx="${scaleX(i)}" cy="${scaleY(p.pct)}" r="4"><title>${esc(p.title)} — ${p.pct}%</title></circle>`)
+    .join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grade trend">
+    <defs><linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${grids}
+    <polygon class="area" points="${area}"/>
+    <polyline class="line" points="${linePts}"/>
+    ${dots}
+  </svg>`;
+}
+
+function barRows(items, labelKey, valKey, max = 100) {
+  if (!items.length) return '<p class="muted">No data yet.</p>';
+  return items
+    .map((it) => {
+      const val = it[valKey];
+      const w = Math.max(2, Math.min(100, (val / max) * 100));
+      return `<div class="bar-row"><span>${esc(it[labelKey])}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${w}%"></div></div>
+        <span class="bar-num">${val == null ? '—' : val + '%'}</span></div>`;
+    })
+    .join('');
+}
+
+function renderDashboard() {
+  const a = STATE.analysis;
+  const t = a.totals;
+  if (t.graded === 0) {
+    view.innerHTML = `<div class="empty">
+      <h2>Nothing to learn from yet</h2>
+      <p>Add your first marked assignment on the <strong>+ Add work</strong> tab.<br/>
+      Then in your terminal, tell Claude Code: <em>"study my marks and update the brain"</em>.</p>
+    </div>`;
+    return;
+  }
+  const momentum = t.momentum;
+  const momPill =
+    momentum == null ? '' :
+    momentum > 0 ? `<span class="pill good">▲ +${momentum} pts</span>` :
+    momentum < 0 ? `<span class="pill bad">▼ ${momentum} pts</span>` :
+    `<span class="pill flat">flat</span>`;
+
+  view.innerHTML = `
+    <div class="cards">
+      <div class="card stat">
+        <div class="label">Overall average</div>
+        <div class="big">${t.overallAvg ?? '—'}%</div>
+        <div class="sub">${classPill(t.overallClassification)} across ${t.graded} graded pieces</div>
+      </div>
+      <div class="card stat">
+        <div class="label">Trajectory</div>
+        <div class="big">${trendPill(t.trend)}</div>
+        <div class="sub">Recent vs early: ${momPill || '—'}</div>
+      </div>
+      <div class="card stat">
+        <div class="label">Focus area</div>
+        <div class="big" style="font-size:1.2rem">${a.criteria.length ? esc(a.criteria[0].name) : '—'}</div>
+        <div class="sub">${a.criteria.length ? 'Weakest criterion · ' + a.criteria[0].avgPct + '%' : 'Add rubric scores to unlock'}</div>
+      </div>
+      <div class="card stat">
+        <div class="label">Top strength</div>
+        <div class="big" style="font-size:1.2rem">${a.strongestCriteria.length ? esc(a.strongestCriteria[0].name) : '—'}</div>
+        <div class="sub">${a.strongestCriteria.length ? a.strongestCriteria[0].avgPct + '% avg' : 'Add rubric scores'}</div>
+      </div>
+    </div>
+
+    <div class="section-title">Grade trend over time</div>
+    <div class="card full">${lineChart(a.timeline)}</div>
+
+    <div class="cards" style="margin-top:1rem">
+      <div class="card full">
+        <h2>By module</h2>
+        ${barRows(a.modules, 'name', 'avg')}
+      </div>
+    </div>
+
+    <div class="cards" style="margin-top:1rem">
+      <div class="card">
+        <h2>Rubric criteria — weakest first</h2>
+        ${a.criteria.length ? a.criteria.map((c) =>
+          `<div class="theme-item"><span class="theme-name">${esc(c.name)}</span>
+           <span class="theme-meta">${c.avgPct}% · ${trendPill(c.trend)}</span></div>`).join('') :
+          '<p class="muted">No rubric criteria recorded yet.</p>'}
+      </div>
+      <div class="card">
+        <h2>Recurring feedback themes</h2>
+        ${a.themes.length ? `<ul class="theme-list">` + a.themes.slice(0, 8).map((th) => {
+          const tone = th.negative > th.positive ? 'bad' : th.positive > th.negative ? 'good' : 'flat';
+          return `<li class="theme-item"><span class="theme-name">${esc(th.theme)}</span>
+            <span class="theme-meta"><span class="pill ${tone}">${th.count}×</span></span></li>`;
+        }).join('') + `</ul>` : '<p class="muted">Add feedback text to mine themes.</p>'}
+      </div>
+    </div>
+
+    ${a.wordCountInsight ? `<div class="card full" style="margin-top:1rem">
+      <h2>Does length help you?</h2>
+      <p class="muted">Correlation between word count and grade: <strong>${a.wordCountInsight.correlation}</strong>
+      (${a.wordCountInsight.correlation > 0.3 ? 'longer tends to score higher' : a.wordCountInsight.correlation < -0.3 ? 'longer tends to score LOWER — tighten up' : 'little relationship — length is not your lever'})
+      · ${a.wordCountInsight.samples} samples.</p>
+    </div>` : ''}
+  `;
+}
+
+// ---------- Coaching (the brain) ----------
+function renderCoaching() {
+  const k = STATE.knowledge;
+  const kpoint = (p) => `<div class="kpoint">${esc(p.point || p)}
+    ${p.advice ? `<div class="k-evidence">→ ${esc(p.advice)}</div>` : ''}
+    ${p.evidence && p.evidence.length ? `<div class="k-evidence">evidence: ${p.evidence.map(esc).join(', ')}</div>` : ''}
+    ${p.frequency ? `<div class="k-evidence">seen ${p.frequency}× ${p.trend ? '· ' + esc(p.trend) : ''}</div>` : ''}
+  </div>`;
+
+  const anyBrain = k.strengths.length || k.weaknesses.length || k.styleGuide.length || k.goals.length;
+  view.innerHTML = `
+    <div class="card full">
+      <h2>Profile</h2>
+      <p>${esc(k.profile.summary)}</p>
+      <p class="muted">Current: ${classPill(k.profile.currentClassification) || '—'}
+        &nbsp;→&nbsp; Target: ${classPill(k.profile.targetClassification) || '—'}</p>
+    </div>
+
+    ${!anyBrain ? `<div class="empty" style="margin-top:1rem">
+      <h2>The brain is empty</h2>
+      <p>This page fills up as Claude Code studies your work. In your terminal, run a session and say:<br/>
+      <em>"read all my assignments and feedback, then update data/knowledge.json with what you learn."</em></p>
+    </div>` : ''}
+
+    ${k.weaknesses.length ? `<div class="section-title">What's holding your marks back</div>
+      <div class="card full">${k.weaknesses.map(kpoint).join('')}</div>` : ''}
+
+    ${k.strengths.length ? `<div class="section-title">Your strengths — keep doing these</div>
+      <div class="card full">${k.strengths.map(kpoint).join('')}</div>` : ''}
+
+    ${k.styleGuide.length ? `<div class="section-title">Your personalised writing rules</div>
+      <div class="card full"><ul class="list">${k.styleGuide.map((s) => `<li class="kpoint">${esc(s)}</li>`).join('')}</ul></div>` : ''}
+
+    ${k.goals.length ? `<div class="section-title">Active goals</div>
+      <div class="card full">${k.goals.map((g) => `<div class="kpoint">${esc(g.goal || g)}
+        ${g.status ? `<span class="pill flat">${esc(g.status)}</span>` : ''}</div>`).join('')}</div>` : ''}
+
+    ${k.changelog.length ? `<div class="section-title">Learning log</div>
+      <div class="card full"><ul class="list">${k.changelog.slice().reverse().slice(0, 12).map((c) =>
+        `<li class="theme-item"><span class="theme-meta">${esc(c.date)}</span><span>${esc(c.note)}</span></li>`).join('')}</ul></div>` : ''}
+  `;
+}
+
+// ---------- Assignments ----------
+function renderAssignments() {
+  const items = STATE.assignments;
+  if (!items.length) {
+    view.innerHTML = `<div class="empty"><h2>No assignments yet</h2><p>Add one on the <strong>+ Add work</strong> tab.</p></div>`;
+    return;
+  }
+  view.innerHTML = `<div class="card full"><table class="assign">
+    <thead><tr><th>Date</th><th>Title</th><th>Module</th><th>Mark</th><th>Feedback</th><th>Rubric</th></tr></thead>
+    <tbody>${items.map((a) => {
+      const pct = a.grade && typeof a.grade.mark === 'number'
+        ? Math.round((a.grade.mark / (a.grade.outOf || 100)) * 100) : null;
+      return `<tr data-id="${esc(a.id)}">
+        <td class="muted">${esc(a.date || '')}</td>
+        <td>${esc(a.title)}</td>
+        <td class="muted">${esc(a.module || '')}</td>
+        <td>${pct == null ? '—' : pct + '%'} ${classPill(pct == null ? null : ukClass(pct))}</td>
+        <td>${a.hasFeedback ? '✓' : '—'}</td>
+        <td>${a.criteriaCount || '—'}</td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+  view.querySelectorAll('tr[data-id]').forEach((tr) =>
+    tr.addEventListener('click', () => showDetail(tr.dataset.id)));
+}
+
+function ukClass(pct) {
+  if (pct >= 70) return '1st';
+  if (pct >= 60) return '2:1';
+  if (pct >= 50) return '2:2';
+  if (pct >= 40) return '3rd';
+  return 'Fail';
+}
+
+async function showDetail(id) {
+  const a = await api('/api/assignments/' + encodeURIComponent(id));
+  const pct = a.grade && typeof a.grade.mark === 'number'
+    ? Math.round((a.grade.mark / (a.grade.outOf || 100)) * 100) : null;
+  view.innerHTML = `<button class="back" id="back">← all assignments</button>
+    <div class="detail">
+      <h2>${esc(a.title)}</h2>
+      <p class="muted">${esc(a.module || '')} · ${esc(a.type || '')} · ${esc(a.date || '')}
+        ${pct != null ? '· ' + pct + '% ' : ''}${pct != null ? classPill(ukClass(pct)) : ''}</p>
+      ${(a.criteria || []).length ? `<div class="section-title">Rubric breakdown</div>
+        ${a.criteria.map((c) => `<div class="theme-item"><span>${esc(c.name)}</span>
+          <span class="theme-meta">${c.score}/${c.outOf || 10}</span></div>
+          ${c.comment ? `<p class="muted" style="font-size:.82rem;margin:.2rem 0 .6rem">${esc(c.comment)}</p>` : ''}`).join('')}` : ''}
+      ${a.feedback ? `<div class="section-title">Tutor feedback</div><pre>${esc(a.feedback)}</pre>` : ''}
+      ${a.essay ? `<div class="section-title">Submitted text</div><pre>${esc(a.essay)}</pre>` : ''}
+      ${a.reflection ? `<div class="section-title">Your reflection</div><pre>${esc(a.reflection)}</pre>` : ''}
+    </div>`;
+  document.getElementById('back').addEventListener('click', () => {
+    [...tabs.children].forEach((b) => b.classList.toggle('active', b.dataset.tab === 'assignments'));
+    renderAssignments();
+  });
+}
+
+// ---------- Add form ----------
+function renderAddForm() {
+  const tpl = document.getElementById('tpl-add-form');
+  view.innerHTML = '';
+  view.appendChild(tpl.content.cloneNode(true));
+  const form = document.getElementById('add-form');
+  const critRows = document.getElementById('criteria-rows');
+
+  document.getElementById('add-criterion').addEventListener('click', () => {
+    const row = document.createElement('div');
+    row.className = 'crit-row';
+    row.innerHTML = `<input placeholder="Criterion (e.g. Critical Analysis)" data-c="name"/>
+      <input type="number" placeholder="score" data-c="score"/>
+      <input type="number" placeholder="/10" data-c="outOf"/>
+      <input placeholder="comment" data-c="comment"/>
+      <button type="button" title="remove">✕</button>`;
+    row.querySelector('button').addEventListener('click', () => row.remove());
+    critRows.appendChild(row);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const criteria = [...critRows.querySelectorAll('.crit-row')].map((r) => {
+      const g = (k) => r.querySelector(`[data-c="${k}"]`).value;
+      return { name: g('name'), score: parseFloat(g('score')) || 0, outOf: parseFloat(g('outOf')) || 10, comment: g('comment') };
+    }).filter((c) => c.name);
+    const payload = {
+      title: fd.get('title'),
+      module: fd.get('module'),
+      type: fd.get('type'),
+      date: fd.get('date'),
+      wordCount: fd.get('wordCount') ? parseInt(fd.get('wordCount'), 10) : undefined,
+      grade: fd.get('mark') ? { mark: parseFloat(fd.get('mark')), outOf: parseFloat(fd.get('outOf')) || 100, scale: 'uk-percent' } : undefined,
+      feedback: fd.get('feedback') || undefined,
+      essay: fd.get('essay') || undefined,
+      tags: fd.get('tags') ? fd.get('tags').split(',').map((s) => s.trim()).filter(Boolean) : [],
+      criteria,
+    };
+    const msg = document.getElementById('save-msg');
+    try {
+      await api('/api/assignments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      msg.textContent = 'Saved ✓ reloading…';
+      STATE = await api('/api/overview');
+      document.getElementById('foot-status').textContent =
+        `${STATE.analysis.totals.assignments} assignments · brain updated ${STATE.knowledge.updated} · ${STATE.knowledge.sessionsCount} learning sessions`;
+      form.reset();
+      critRows.innerHTML = '';
+      setTimeout(() => { msg.textContent = ''; }, 2500);
+    } catch (err) {
+      msg.textContent = 'Error: ' + err.message;
+    }
+  });
+}
+
+load();

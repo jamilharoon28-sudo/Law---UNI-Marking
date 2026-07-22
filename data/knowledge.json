@@ -1,0 +1,18 @@
+{
+  "updated": "2026-07-22",
+  "sessionsCount": 0,
+  "profile": {
+    "summary": "This is the system's memory of how YOU write and how YOU get marked. It is empty until Claude Code studies your work. Add your marked assignments, then in a terminal session say: \"study my marks and update the brain\". Each session makes this sharper.",
+    "currentClassification": null,
+    "targetClassification": null
+  },
+  "strengths": [],
+  "weaknesses": [],
+  "recurringFeedback": [],
+  "styleGuide": [],
+  "criteriaInsights": [],
+  "goals": [],
+  "changelog": [
+    { "date": "2026-07-22", "note": "System created. Brain initialised and waiting for its first learning session." }
+  ]
+}

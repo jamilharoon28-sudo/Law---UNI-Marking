@@ -1,0 +1,13 @@
+{
+  "name": "uni-marks-learning-system",
+  "version": "1.0.0",
+  "description": "A local system that learns how your university marking works and coaches you to write better — powered by a Claude Code terminal session as the intelligence layer.",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "add": "node scripts/add-assignment.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

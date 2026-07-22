@@ -1,0 +1,23 @@
+{
+  "id": "example-contract-consideration",
+  "example": true,
+  "title": "EXAMPLE — Essay: The Doctrine of Consideration",
+  "module": "Contract Law",
+  "type": "essay",
+  "date": "2025-11-10",
+  "wordCount": 2480,
+  "rubric": "law-essay-standard",
+  "grade": { "mark": 58, "outOf": 100, "scale": "uk-percent" },
+  "criteria": [
+    { "name": "Legal Knowledge", "score": 7, "outOf": 10, "comment": "Good coverage of the core cases (Currie v Misa, Williams v Roffey)." },
+    { "name": "Critical Analysis", "score": 4, "outOf": 10, "comment": "Largely descriptive. You explain the law well but rarely evaluate whether it is satisfactory or engage with the academic debate." },
+    { "name": "Application", "score": 6, "outOf": 10, "comment": "Reasonable, but stays abstract." },
+    { "name": "Structure", "score": 6, "outOf": 10, "comment": "Clear enough, though the introduction does not set out a roadmap." },
+    { "name": "Authority & Referencing", "score": 5, "outOf": 10, "comment": "OSCOLA slips in the footnotes; some assertions unsupported by authority." },
+    { "name": "Written Expression", "score": 7, "outOf": 10, "comment": "Clear and readable." }
+  ],
+  "feedback": "A solid, competent essay that shows you understand the doctrine of consideration. The main thing holding this back from a 2:1 is that it is too descriptive — you tell me what the law is, but not often enough what you think of it. Where is the critical analysis? Engage with the academic commentary (e.g. the debate around practical benefit after Williams v Roffey) and take a position. Your structure is sound but the introduction should signpost your argument. Watch the OSCOLA referencing in your footnotes. More critical evaluation and you would comfortably reach a 2:1.",
+  "essay": "(Paste your actual submitted essay text here so Claude can read your real writing and give line-level advice. This example leaves it as a placeholder.)",
+  "reflection": "I found it hard to move beyond just explaining the cases.",
+  "tags": ["consideration", "williams-v-roffey", "example"]
+}

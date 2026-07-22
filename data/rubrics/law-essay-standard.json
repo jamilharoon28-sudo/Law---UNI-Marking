@@ -1,0 +1,20 @@
+{
+  "id": "law-essay-standard",
+  "name": "Standard Law Essay Rubric",
+  "scale": "uk-percent",
+  "criteria": [
+    { "name": "Legal Knowledge", "outOf": 10, "description": "Accurate, relevant law: cases, statutes, principles." },
+    { "name": "Critical Analysis", "outOf": 10, "description": "Evaluation and argument, not just description." },
+    { "name": "Application", "outOf": 10, "description": "Applying the law to the question / scenario." },
+    { "name": "Structure", "outOf": 10, "description": "Logical flow, signposting, introduction and conclusion." },
+    { "name": "Authority & Referencing", "outOf": 10, "description": "OSCOLA citation, use of primary and secondary sources." },
+    { "name": "Written Expression", "outOf": 10, "description": "Clarity, concision, grammar and academic tone." }
+  ],
+  "classificationBands": [
+    { "min": 70, "label": "1st", "meaning": "Original, critical, authoritative." },
+    { "min": 60, "label": "2:1", "meaning": "Strong, well-argued, some critical depth." },
+    { "min": 50, "label": "2:2", "meaning": "Sound but largely descriptive." },
+    { "min": 40, "label": "3rd", "meaning": "Basic, gaps in knowledge or analysis." },
+    { "min": 0, "label": "Fail", "meaning": "Does not meet the threshold." }
+  ]
+}
