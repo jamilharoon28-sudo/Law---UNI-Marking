@@ -13,7 +13,7 @@ const store = require('./lib/store');
 const { analyse, analyseExemplars, findGaps } = require('./lib/analysis');
 const ingest = require('./lib/ingest');
 const { buildMarkedDocx } = require('./lib/docx-write');
-const { autoMark } = require('./lib/automark');
+const { autoMark, resolveCli } = require('./lib/automark');
 
 const PORT = process.env.PORT || 4321;
 const PUBLIC = path.join(__dirname, 'public');
@@ -306,6 +306,14 @@ server.listen(PORT, () => {
   console.log(`  Dashboard:  http://localhost:${PORT}`);
   console.log(`  Data dir:   ${store.DATA}`);
   console.log(`  Drop files: ${ingest.INBOX}`);
+  const cli = resolveCli();
+  if (cli) {
+    console.log(`  Auto-mark:  ✓ Claude Code found at ${cli}`);
+  } else {
+    console.log(`  Auto-mark:  ✗ Claude Code NOT found — "Mark now" will not work.`);
+    console.log(`              Install: curl -fsSL https://claude.ai/install.sh | bash  (then run: claude)`);
+    console.log(`              Or start with:  CLAUDE_CLI="$(which claude)" node server.js`);
+  }
   startInboxWatcher();
   console.log(`\n  Press Ctrl+C to stop.\n`);
 });
